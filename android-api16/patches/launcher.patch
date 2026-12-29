@@ -1,0 +1,45 @@
+diff --git a/app/src/main/java/org/koreader/launcher/MainActivity.kt b/app/src/main/java/org/koreader/launcher/MainActivity.kt
+index 04b9133..86ff576 100644
+--- a/app/src/main/java/org/koreader/launcher/MainActivity.kt
++++ b/app/src/main/java/org/koreader/launcher/MainActivity.kt
+@@ -91,10 +91,11 @@ class MainActivity : NativeActivity(), LuaInterface,
+     }
+ 
+     init {
+-        Log.i(tag, "loading libluajit-launcher")
+-        System.loadLibrary("luajit-launcher")
++        // Android < 4.3 does not resolve app-local DT_NEEDED: load dependencies first.
+         Log.i(tag, "loading libluajit")
+         System.loadLibrary("luajit")
++        Log.i(tag, "loading libluajit-launcher")
++        System.loadLibrary("luajit-launcher")
+     }
+ 
+     /*---------------------------------------------------------------
+diff --git a/app/src/main/java/org/koreader/launcher/extensions/ActivityExtensions.kt b/app/src/main/java/org/koreader/launcher/extensions/ActivityExtensions.kt
+index 20d7f6b..ec73ff9 100644
+--- a/app/src/main/java/org/koreader/launcher/extensions/ActivityExtensions.kt
++++ b/app/src/main/java/org/koreader/launcher/extensions/ActivityExtensions.kt
+@@ -249,7 +249,8 @@ private fun getScreenSize(activity: Activity): Point {
+ 
+     val metrics = DisplayMetrics()
+     val size = Point()
+-    display?.getRealMetrics(metrics)
++    if (Build.VERSION.SDK_INT >= 17) display?.getRealMetrics(metrics)
++    else display?.getMetrics(metrics)
+     size.set(metrics.widthPixels, metrics.heightPixels)
+     return size
+ }
+diff --git a/build.gradle b/build.gradle
+index 6dd196c..16dd227 100644
+--- a/build.gradle
++++ b/build.gradle
+@@ -1,7 +1,7 @@
+ buildscript {
+     ext.compileSdk = 30
+     ext.targetSdk = 30
+-    ext.minSdk = 18
++    ext.minSdk = 16
+ 
+     ext.gradle_plugin_version = '8.4.2'
+     ext.kotlin_plugin_version = '1.9.24'

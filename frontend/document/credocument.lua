@@ -29,7 +29,7 @@ local CreDocument = Document:extend{
     _smooth_scaling = false,
     _nightmode_images = true,
 
-    default_font = "Noto Serif",
+    default_font = "BIZ UDMincho",
     monospace_font = "Droid Sans Mono",
     header_font = "Noto Sans",
 
@@ -57,6 +57,7 @@ local CreDocument = Document:extend{
     --   would override Noto Sans CJK good symbol glyphs with smaller ones
     --   (Noto Sans & Serif do not have these symbol glyphs).
     fallback_fonts = { -- const
+        "BIZ UDMincho",
         "Noto Sans CJK SC",
         "Noto Naskh Arabic",
         "Noto Sans Devanagari UI",

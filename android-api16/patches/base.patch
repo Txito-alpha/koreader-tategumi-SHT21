@@ -1,0 +1,71 @@
+diff --git a/Makefile.defs b/Makefile.defs
+index 70762bf6..1a0fa0d0 100644
+--- a/Makefile.defs
++++ b/Makefile.defs
+@@ -197,8 +197,8 @@ else ifneq (,$(filter android android-arm android-arm64 android-x86 android-x86_
+     # 64bit arches require at least ABI 21.
+     export NDKABI?=21
+   else
+-    # Android 4.3 (Jelly Bean MR2); our minimal supported version.
+-    export NDKABI?=18
++    # Android 4.1 (Jelly Bean); lowered from 18 for this fork.
++    export NDKABI?=16
+   endif
+   ifeq ($(ANDROID_ARCH), arm)
+     CHOST?=armv7a-linux-androideabi$(NDKABI)
+diff --git a/thirdparty/cpu_features/CMakeLists.txt b/thirdparty/cpu_features/CMakeLists.txt
+index f420059d..57e6e7be 100644
+--- a/thirdparty/cpu_features/CMakeLists.txt
++++ b/thirdparty/cpu_features/CMakeLists.txt
+@@ -13,6 +13,7 @@ list(APPEND INSTALL_CMD COMMAND ${CMAKE_COMMAND} --install .)
+ external_project(
+     DOWNLOAD URL 32f6f561c24dce66ed4bc0384b22c026
+     https://github.com/google/cpu_features/archive/refs/tags/v0.10.1.tar.gz
++    PATCH_FILES api16-auxv.patch
+     CMAKE_ARGS ${CMAKE_ARGS}
+     BUILD_COMMAND ${BUILD_CMD}
+     INSTALL_COMMAND ${INSTALL_CMD}
+diff --git a/thirdparty/cpu_features/api16-auxv.patch b/thirdparty/cpu_features/api16-auxv.patch
+new file mode 100644
+index 00000000..ac8d59cd
+--- /dev/null
++++ b/thirdparty/cpu_features/api16-auxv.patch
+@@ -0,0 +1,8 @@
++--- a/src/hwcaps_linux_or_android.c
+++++ b/src/hwcaps_linux_or_android.c
++@@ -17,4 +17,5 @@
++ #if defined(CPU_FEATURES_OS_LINUX) || defined(CPU_FEATURES_OS_ANDROID)
++ 
+++#include <elf.h>
++ #include <stdlib.h>
++ #include <string.h>
+diff --git a/thirdparty/glib/CMakeLists.txt b/thirdparty/glib/CMakeLists.txt
+index 3bec375f..160b15a7 100644
+--- a/thirdparty/glib/CMakeLists.txt
++++ b/thirdparty/glib/CMakeLists.txt
+@@ -34,6 +34,8 @@ list(APPEND INSTALL_CMD COMMAND ${MESON_INSTALL} --tags devel)
+ #   which our patched version does not include.
+ list(APPEND INSTALL_CMD COMMAND rm -f ${STAGING_DIR}/lib/pkgconfig/glib-2.0.pc)
+ 
++list(APPEND PATCH_FILES api16-nftw.patch)
++
+ external_project(
+     DOWNLOAD URL d101f1acab6805d4d6d3104e9634b8e3
+     https://download.gnome.org/sources/glib/2.82/glib-2.82.1.tar.xz
+diff --git a/thirdparty/glib/api16-nftw.patch b/thirdparty/glib/api16-nftw.patch
+new file mode 100644
+index 00000000..ef49513f
+--- /dev/null
++++ b/thirdparty/glib/api16-nftw.patch
+@@ -0,0 +1,11 @@
++--- a/glib/gtestutils.c
+++++ b/glib/gtestutils.c
++@@ -1408,7 +1408,7 @@
++   *argc_p = e;
++ }
++ 
++-#ifdef HAVE_FTW_H
+++#if defined(HAVE_FTW_H) && !(defined(__ANDROID_API__) && __ANDROID_API__ < 17)
++ static int
++ rm_rf_nftw_visitor (const char *fpath,
++                     const struct stat *sb,
